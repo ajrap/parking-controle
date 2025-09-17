@@ -1,0 +1,43 @@
+# spring-boot-docker/docker-compose.yml
+version: "3.7"
+volumes:
+  pg-data:
+networks:
+  spring-boot-network:
+    driver: bridge
+services:
+  postgres-service:
+    # Faz o mapeamento de portas para acesso de fora do docker, pois de dentro do docker é pela porta padrão
+    # Acessp de dentro do docker é pelo próprio webservice, por exemplo.
+    # Acesso externo é pelo pgAdmin, por exemplo.
+    ports:
+      - 5432:5432
+    image: postgres:16-alpine3.19
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres@123
+      - POSTGRES_DB=parking-control-db
+      - POSTGRES_HOST_AUTH_METHOD=trust
+    networks:
+      - spring-boot-network
+    restart: always
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - type: tmpfs
+        target: /dev/shm
+  web-service:
+    build:
+      context: ./
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    # Criação da sessão de variáveis de ambiente para que haja communicação entre os containers (web-service e postgree)
+    # para a utilização no proprio intelij é usado pelo properties
+    environment:
+      - URL=jdbc:postgresql://postgres-service:5432/parking-control-db
+      - USERNAME=postgres
+      - PASSWORD=postgres@123
+    networks:
+      - spring-boot-network
+    depends_on:
+      - postgres-service

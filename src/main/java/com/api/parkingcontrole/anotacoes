@@ -1,0 +1,30 @@
+Foram realizadas 3 formas de utilização do spring security
+
+A primeira é uma abordagem utilizada até a versão 5.7.XX, que consiste na utilização do WebSecurityConfig com a anotação @Configuration.
+
+A segunda é a utilização para versões acima da 5.7.XX, que consiste na utilização do WebSecurityConfigV2 com a anotação @Configuration, e obviamente a WebSecurityConfig
+com a anotação @Configuration comentada.
+
+Ambas acima foi utilizada o controller ParkingSpotController
+
+///
+Agora para a terceira abordagem foi utilizada uma terceira classe WebSecurityConfigV3 e comentada na classe WebSecurityConfigV2 a anotação @Configuration para que eu possa
+utilizar a nova classe, com os códigos abaixo comentados.
+
+                //.antMatchers(HttpMethod.GET, "/parking-spot/**").permitAll()
+                //.antMatchers(HttpMethod.POST, "/parking-spot").hasRole("USER")
+                //.antMatchers(HttpMethod.DELETE, "/parking-spot/**").hasRole("ADMIN")
+
+Além da inclusão da anotação @EnableGlobalMethodSecurity(prePostEnabled = true) abaixo de @Configuration
+
+Para essa terceira abordagem foi utiliado um novo controller (ParkingSpotControllerV3) para que não tenhamos que ficar comentando e descomentando códigos a todo teste.
+Apenas será necessário comentar a anotação @RestController para que cada teste seja feito com o controller correto.
+
+Nesse novo controller teremos uma anotação a cada endpoint, informando qual tipo de permissão será necessário para aquele determinado endpoint.
+Conforme esse exemplo de anotação
+
+@PreAuthorize("hasRole('ROLE_ADMIN')")
+
+
+
+
